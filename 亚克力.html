@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>古月智能体AI｜亚克力IP提示词生成器 Pro</title>
+
+<style>
+body{
+  font-family:"Microsoft YaHei";
+  background: linear-gradient(135deg,#0a0a0a,#1a1a2e);
+  color:#fff;
+  margin:0;
+}
+
+.header{
+  padding:16px 30px;
+  background:rgba(255,255,255,0.06);
+  font-size:18px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.container{
+  padding:30px;
+}
+
+.input-box{
+  background:rgba(255,255,255,0.05);
+  padding:20px;
+  border-radius:14px;
+  margin-bottom:20px;
+  backdrop-filter: blur(10px);
+}
+
+input{
+  width:260px;
+  padding:12px;
+  margin:6px;
+  border:none;
+  border-radius:8px;
+  background:#111;
+  color:#fff;
+  outline:none;
+}
+
+button{
+  padding:10px 16px;
+  border:none;
+  border-radius:8px;
+  background: linear-gradient(135deg,#00f0ff,#8a2be2);
+  color:#fff;
+  cursor:pointer;
+  margin:6px;
+  font-weight:500;
+}
+
+button:hover{ opacity:0.85; }
+
+.card{
+  background:rgba(255,255,255,0.05);
+  padding:14px;
+  border-radius:14px;
+  margin-bottom:14px;
+  position:relative;
+  border:1px solid rgba(255,255,255,0.05);
+}
+
+.card b{
+  color:#00f0ff;
+}
+
+.copy{
+  position:absolute;
+  right:10px;
+  top:10px;
+  background:#222;
+  padding:3px 8px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:11px;
+}
+
+textarea{
+  width:100%;
+  height:260px;
+  background:#0f0f0f;
+  color:#00f0ff;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  margin-top:10px;
+  font-size:12px;
+  resize:none;
+}
+
+/* toast */
+#toast{
+  position:fixed;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,0.85);
+  padding:10px 18px;
+  border-radius:8px;
+  display:none;
+  color:#00f0ff;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">古月智能体AI｜亚克力IP提示词生成器 Pro</div>
+
+<div class="container">
+
+<div class="input-box">
+  <input id="name" placeholder="IP名称（必填）">
+  <input id="industry" placeholder="行业属性（必填）">
+  <input id="desc" placeholder="角色设定 / 功能描述（必填）">
+
+  <br>
+
+  <button onclick="generate()">生成10组提示词</button>
+  <button onclick="copyAll()">一键复制全部</button>
+</div>
+
+<div id="output"></div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+/* ========= 数据库 ========= */
+
+const 配色库 = [
+"冰晶粉+透明白","梦幻紫+浅蓝渐变","薄荷绿+玻璃蓝",
+"琉璃金+柔白光","粉蓝渐变+微彩虹边缘",
+"冰透紫+雾面白","水晶蓝+浅粉光晕"
+];
+
+const 细节库 = [
+"亚克力内部结构可视化简化设计",
+"透明材质边缘微彩虹折射光效",
+"琉璃质感眼睛柔光发亮处理",
+"轻微磨砂与渐变叠层混合工艺",
+"柔光高光控制与低反射优化",
+"内部微结构装饰化简表达"
+];
+
+let usedSet = new Set();
+let allText = "";
+
+/* ========= 工具 ========= */
+
+function random(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function toast(msg){
+  let t = document.getElementById("toast");
+  t.innerText = msg;
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",1500);
+}
+
+/* ========= 核心 Prompt（亚克力IP体系） ========= */
+
+function buildPrompt(name, industry, desc, color, detail){
+
+return `顶级IP设计大师创作，亚克力质感IP形象设计，${name}，融合${industry}行业属性与${desc}角色设定，
+
+========================
+核心材质：亚克力透明质感系统
+========================
+- 材质：透明 / 半透明 / 渐变亚克力
+- 表现：柔光通透 + 内部结构可视化
+- 光效：轻微彩虹折射 + 柔和发光边缘
+- 风格：梦幻 / 治愈 / 轻奢 / 高级感
+
+========================
+配色系统
+========================
+${color}
+
+========================
+IP造型规则
+========================
+- 头身比：1:2
+- 风格：Q版圆润无尖角
+- 眼睛：琉璃发光质感
+- 气质：梦幻、轻盈、治愈
+
+========================
+三排三视图结构（必须严格一致）
+========================
+
+第一排｜亚克力高质感彩色三视图
+- 正面 / 侧面 / 背面
+- 透明亚克力材质渲染
+- 柔光折射 + 彩虹边缘光效
+
+第二排｜彩色扁平/矢量风三视图
+- 正面 / 侧面 / 背面
+- UI插画 / 扁平设计风格
+- 与第一排结构完全一致
+
+第三排｜黑白线稿三视图
+- 正面 / 侧面 / 背面
+- 极简干净线稿
+- 与上两排完全一致
+
+========================
+细节增强
+========================
+${detail}
+
+========================
+适用场景
+========================
+文创IP / 品牌联名 / 少女心产品 / 节日礼品 / 视频IP形象
+
+========================
+输出要求
+========================
+8K商业级IP设计图，可直接用于即梦AI 4.0/4.1
+一组生成一张图，严格保持结构一致性与材质统一性`;
+}
+
+/* ========= 生成 ========= */
+
+function generate(){
+
+  let name = document.getElementById("name").value.trim();
+  let industry = document.getElementById("industry").value.trim();
+  let desc = document.getElementById("desc").value.trim();
+
+  if(!name || !industry || !desc){
+    toast("请填写完整信息");
+    return;
+  }
+
+  let html = "";
+  allText = "";
+  usedSet.clear();
+
+  let i = 1;
+
+  while(i <= 10){
+
+    let color = random(配色库);
+    let detail = random(细节库);
+
+    let key = color + detail;
+    if(usedSet.has(key)) continue;
+    usedSet.add(key);
+
+    let prompt = buildPrompt(name, industry, desc, color, detail);
+
+    let text = `【第${i}组】\n${prompt}`;
+
+    allText += text + "\n\n";
+
+    html += `
+    <div class="card">
+      <div class="copy" onclick="copyOne(this)">复制</div>
+      <b>第${i}组</b>
+      <textarea>${text}</textarea>
+    </div>
+    `;
+
+    i++;
+  }
+
+  document.getElementById("output").innerHTML = html;
+
+  toast("生成完成");
+}
+
+/* ========= 复制 ========= */
+
+function copyOne(btn){
+  let text = btn.parentElement.querySelector("textarea").value;
+  navigator.clipboard.writeText(text);
+  toast("已复制");
+}
+
+function copyAll(){
+  if(!allText){
+    toast("请先生成提示词");
+    return;
+  }
+
+  navigator.clipboard.writeText(allText);
+  toast("已复制全部");
+}
+
+</script>
+
+</body>
+</html>
